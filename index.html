@@ -1089,7 +1089,7 @@ function openPr(key,obj){const a=obj||SHOPIDX[key];if(!a)return;PRA=a;prKey=key;
       '<p id="prprev" class="prprev" aria-live="polite"></p><p class="hint" style="margin:0">'+(m?'Relevé du 26/11/2026 : '+esc(m[0])+'. ':'')+'Retenu pour toutes les semaines, chez Alex aussi.</p>';
   }else{
     f.innerHTML='<div class="row"><h2 id="prt" style="font-size:22px;margin:0">Prix : '+esc(a.n)+'</h2><button class="ic" type="button" data-pc="x" aria-label="Fermer">'+ICON.x+'</button></div>'+
-      '<label class="f" style="display:grid;gap:4px;font-weight:700;font-size:14px">Prix pour '+(a.qt?esc(a.qt):'cet article')+' (€)<input type="text" inputmode="decimal" autocomplete="off" name="p" value="'+esc(a.puser&&a.eur!=null?a.eur:'')+'" placeholder="'+esc(a.eur!=null?a.eur.toFixed(2):'')+'" required></label>';
+      '<label class="f" style="display:grid;gap:4px;font-weight:700;font-size:14px">Prix pour '+(a.qt?esc(a.qt):'cet article')+' (€)<input type="text" inputmode="decimal" autocomplete="off" name="p" value="'+esc(a.eur!=null?String(+a.eur.toFixed(2)).replace('.',','):'')+'" placeholder="'+esc(a.eur!=null?a.eur.toFixed(2):'')+'" required></label>';
   }
   if(a.src!=='meal'){const pd=prodOf(a.n)||{l:'',u:''},m=MONO[lc(a.n)];
   f.innerHTML+='<label class="f" style="display:grid;gap:4px;font-weight:700;font-size:14px">Produit acheté<input type="text" name="pl" autocomplete="off" value="'+esc(pd.l)+'" placeholder="Ex. : Monoprix Riz basmati 1 kg"></label>'+
@@ -1108,7 +1108,9 @@ $('prf').addEventListener('submit',e=>{e.preventDefault();const a=PRA;if(!a)retu
   if(a.src==='meal'){HOUSE.prices[lc(a.n)]=[v,fd.get('b')]}else{const x=a.src==='recur'?HOUSE.recur.find(y=>y.n===a.n):W().extras[a.i];if(x)x.p=v}
   {const pl=String(fd.get('pl')||'').trim(),pu=String(fd.get('pu')||'').trim(),d=prodOf(a.n),dm=MONO[lc(a.n)];HOUSE.prod=HOUSE.prod||{};
    const def=dm?{l:dm[0],u:MXURL(dm[1])}:{l:'',u:''};
-   if(pl===def.l&&pu===def.u)delete HOUSE.prod[lc(a.n)];else HOUSE.prod[lc(a.n)]={l:pl,u:/^https?:\/\//i.test(pu)?pu:''}}
+   const old=HOUSE.prod[lc(a.n)]||{},nw=Object.assign({},old,{l:cleanLab(pl),u:cleanUrl(pu,pl)});
+   if(a.src==='extra'&&!(old.sz>0&&old.pu!=='u')){nw.sz=1;nw.pu='u';nw.pp=v}
+   if(pl===def.l&&pu===def.u&&!(nw.sz>0))delete HOUSE.prod[lc(a.n)];else HOUSE.prod[lc(a.n)]=nw}
   closePr();save();renderShop();renderBud();renderProd();toast('Produit et prix enregistrés')});
 function prPreview(){const f=$('prf'),a=PRA,o=$('prprev');if(!o||!a||a.src!=='meal')return;if(!(a.q>0)){o.textContent='';return}let sz=fnum(f.sz.value),u=f.szu.value,pp=fnum(f.pp.value);
   if(!(sz>0)||pp==null){o.textContent='';o.className='prprev';return}if(u==='kg'){sz*=1000;u='g'}if(u==='l'){sz*=1000;u='ml'}
@@ -1136,7 +1138,7 @@ $('panl').addEventListener('click',e=>{const b=e.target.closest('[data-unpan]');
 /* ---------- catalogue des produits (Monoprix + fiches perso) ---------- */
 const NRMS=x=>String(x).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/œ/g,'oe');
 function ryKnown(k){const v=(HOUSE.ry||{})[k];if(R[v])return v;for(const r of lib)for(const i of r.ing||[])if(lc(i[2])===k&&R[i[3]])return i[3];const d=(HOUSE.recur||[]).find(x=>lc(x.n)===k);if(d&&R[d.ry])return d.ry;return guess(k)}
-function catPrice(n){const k=lc(n),pi=packInfo(n);if(pi)return {pp:pi[2],pk:packLab(pi[0],pi[1],pi[3])};if(RECP[k]!=null)return {pp:RECP[k],pk:''};const m=MONO[k]||MONO[pk(n)];if(m){const x=/\(([\d,]+)\s*€\)/.exec(m[0]);if(x)return {pp:fnum(x[1]),pk:''}}return null}
+function catPrice(n){const k=lc(n),pi=packInfo(n);if(pi)return {pp:pi[2],pk:pi[1]==='u'&&pi[0]===1&&!pi[3]?'':packLab(pi[0],pi[1],pi[3])};if(RECP[k]!=null)return {pp:RECP[k],pk:''};const m=MONO[k]||MONO[pk(n)];if(m){const x=/\(([\d,]+)\s*€\)/.exec(m[0]);if(x)return {pp:fnum(x[1]),pk:''}}return null}
 function catalog(){const out=new Map(),P=HOUSE.prod||{};
   Object.entries(P).forEach(([k,x])=>{if(x.l)out.set(k,{k,l:x.l})});
   Object.entries(MONO).forEach(([k,m])=>{if(!out.has(k))out.set(k,{k,l:m[0]})});
