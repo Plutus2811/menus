@@ -11,6 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
+.edrest{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.edrest:empty{display:none}.edrest .chip{border:0;font:inherit;font-size:14px;cursor:pointer;padding:6px 12px;text-align:left}.edrest small{color:var(--soft)}
 #mv .mvd{width:min(1280px,100%);max-height:94vh;overflow:auto;padding:16px}.mvh{flex-wrap:wrap;gap:10px;align-items:center;position:sticky;top:-16px;background:var(--card);z-index:2;padding:4px 0 8px}.mvh h2{font-size:22px;min-width:170px;text-align:center}.mvc{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}.mvc .seg button{min-height:36px;padding:0 12px;font-size:14px}
 .mvg{display:grid;grid-template-columns:150px repeat(7,minmax(0,1fr));gap:6px;align-items:stretch}.mvg.cal{grid-template-columns:repeat(7,minmax(0,1fr))}
 .mvdh{font-weight:800;font-size:13px;color:var(--soft);text-align:center;padding:2px 0}
@@ -364,6 +365,7 @@ textarea{min-height:100px;resize:vertical}
     <input type="search" id="eds" placeholder="Chercher un plat ou une catégorie (soupes, gratins…)" autocomplete="off">
     <div class="seg" id="edau" role="group" aria-label="Recettes de"></div>
     <div class="edl" id="edl"></div>
+    <div id="edrest" class="edrest"></div>
     <button class="btn" type="button" id="ednew">＋ Saisir un nouveau plat</button>
     <form id="ednf" hidden style="display:grid;gap:8px;margin:0;padding:12px;border-radius:12px;background:var(--wash)">
       <p id="ednt" style="margin:0;font-weight:700"></p>
@@ -899,11 +901,18 @@ $('week').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 /* ---------- choix manuel (crayon) ---------- */
 let edKey=null,edBack=null;
 function openEd(key){edKey=key;edBack=document.activeElement;const [d,w]=key.split('-');
-  $('edt').textContent=DAYS[d]+' '+addDays(cur,+d).getDate()+' · '+(w==='midi'?'midi':'soir');$('eds').value='';$('edf').value='';{const c=cookOf(addDays(cur,+d));EDAU=c&&lib.some(r=>r.author===c)?c:'all'}hideNew();listEd();$('ov').hidden=false;$('eds').focus()}
+  $('edt').textContent=DAYS[d]+' '+addDays(cur,+d).getDate()+' · '+(w==='midi'?'midi':'soir');$('eds').value='';$('edf').value='';{const c=cookOf(addDays(cur,+d));EDAU=c&&lib.some(r=>r.author===c)?c:'all'}hideNew();listEd();renderRest(key);$('ov').hidden=false;$('eds').focus()}
 function closeEd(){$('ov').hidden=true;const w=W();if(edKey&&w.on[edKey]&&!valid(w.plan[edKey])){const s=slots().find(x=>x.key===edKey);if(s&&!s.base)delete w.on[edKey]}edKey=null;save();render();if(edBack&&edBack.focus)try{edBack.focus()}catch(e){}}
 function listEd(){const q=$('eds').value.trim().toLowerCase();
   $('edau').innerHTML=HOUSE.members.map(m=>[m,m]).concat([['all','Toutes']]).map(([k,l])=>'<button type="button" data-au="'+esc(k)+'" aria-pressed="'+(EDAU===k)+'">'+esc(l)+' ('+(k==='all'?lib.length:lib.filter(r=>r.author===k).length)+')</button>').join('');
   $('edl').innerHTML=lib.filter(r=>EDAU==='all'||r.author===EDAU).filter(r=>!q||r.name.toLowerCase().includes(q)||(r.tags||[]).some(t=>t.toLowerCase().includes(q))).sort((a,b)=>a.name.localeCompare(b.name,'fr')).map(r=>'<div class="edr"><button data-pick="'+esc(r.id)+'"><span>'+esc(r.name)+'</span><span class="tag t-'+esc(r.type)+'">'+esc(r.type)+'</span></button><button class="vbtn" type="button" data-var="'+esc(r.id)+'" title="Créer une variante avec d\'autres ingrédients">Variante</button></div>').join('')||'<p class="hint">Aucun plat trouvé.</p>'}
+
+function prevMeals(key){const [d,w]=key.split('-'),idx=(+d)*2+(w==='soir'?1:0),out=[],seen=new Set();
+  const scan=(wk,base,from)=>{for(let i=from;i>=0&&out.length<3;i--){const k=Math.floor(i/2)+'-'+(i%2?'soir':'midi'),p=(wk.plan||{})[k],r=p&&!p.rest&&byId(p.id);
+    if(r&&!seen.has(r.id)){seen.add(r.id);out.push({r,lab:DAYS[Math.floor(i/2)].toLowerCase()+' '+(i%2?'soir':'midi')+(base?'':' (sem. préc.)')})}}};
+  scan(W(),true,idx-1);if(out.length<3)scan(weeks[wkey(addDays(cur,-7))]||{},false,13);return out}
+function renderRest(key){const ms=prevMeals(key);$('edrest').innerHTML=ms.length?'<span class="hint" style="margin:0">♻ Mettre des restes :</span>'+ms.map(m=>'<button type="button" class="chip" data-rest="'+esc(m.r.id)+'">Restes : '+esc(m.r.name)+' <small>· '+esc(m.lab)+'</small></button>').join(''):''}
+$('edrest').addEventListener('click',e=>{const b=e.target.closest('[data-rest]');if(b)setSlot({id:b.dataset.rest,rest:true,locked:true})});
 function setSlot(v){const w=W(),k=edKey;if(v===null){w.on[k]=false;delete w.plan[k]}else{w.on[k]=true;w.plan[k]=v}w.checked=[];save();edKey=null;closeEd()}
 $('eds').addEventListener('input',listEd);
 $('edau').addEventListener('click',e=>{const b=e.target.closest('[data-au]');if(b){EDAU=b.dataset.au;listEd()}});
