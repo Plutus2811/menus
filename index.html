@@ -461,12 +461,13 @@ function fillEmpty(recs){let n=0;const all=recs.concat(FILLX);
     const m=all.find(x=>NRM(x.name)===k)||all.filter(x=>{const q=NRM(x.name);return q.length>3&&(k+' ').startsWith(q+' ')}).sort((a,b)=>b.name.length-a.name.length)[0];
     if(!m)return;r.ing=JSON.parse(JSON.stringify(m.ing));['prep','cook','steps','season','big'].forEach(f=>{if(r[f]==null&&m[f]!=null)r[f]=JSON.parse(JSON.stringify(m[f]))});if(!r.type)r.type=m.type;n++});return n}
 let seedingW=false;
-async function seedWeb(){const SD=HOUSE.seeds||{};if(seedingW||SD.web1)return;seedingW=true;
-  try{const res=await fetch('web-recettes.json',{cache:'no-store'});if(!res.ok)return;const recs=await res.json();if((HOUSE.seeds||{}).web1)return;let add=0,fill=0,skip=[];
-    recs.forEach(n=>{if(lib.some(x=>x.id===n.id))return;const ex=lib.find(x=>NRM(x.name)===NRM(n.name));
+const WEBB=['web1','web2'];
+async function seedWeb(){const SD0=HOUSE.seeds||{};if(seedingW||WEBB.every(b=>SD0[b]))return;seedingW=true;
+  try{const res=await fetch('web-recettes.json',{cache:'no-store'});if(!res.ok)return;const SD=HOUSE.seeds||{},todo=WEBB.filter(b=>!SD[b]);if(!todo.length)return;const recs=(await res.json()).filter(n=>todo.includes(n.batch||'web1'));let add=0,fill=0,skip=[];
+    recs.forEach(n=>{n=Object.assign({},n);delete n.batch;if(lib.some(x=>x.id===n.id))return;const ex=lib.find(x=>NRM(x.name)===NRM(n.name));
       if(ex){if(!(ex.ing&&ex.ing.length)){ex.ing=JSON.parse(JSON.stringify(n.ing));['prep','cook','steps','season','big','url'].forEach(f=>{if(ex[f]==null&&n[f]!=null)ex[f]=JSON.parse(JSON.stringify(n[f]))});fill++}else skip.push(ex.name);return}
       lib.push(JSON.parse(JSON.stringify(n)));add++});
-    HOUSE.seeds=Object.assign({},HOUSE.seeds,{web1:1});migrate();save();render();
+    HOUSE.seeds=Object.assign({},HOUSE.seeds,Object.fromEntries(todo.map(b=>[b,1])));migrate();save();render();
     if(add||fill)toast((add?add+' recette'+(add>1?'s':'')+' ajoutée'+(add>1?'s':''):'')+(add&&fill?', ':'')+(fill?fill+' complétée'+(fill>1?'s':''):''));
   }catch(e){}finally{seedingW=false}}
 async function seedAlex(){
