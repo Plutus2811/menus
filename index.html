@@ -11,6 +11,17 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
+.ck .ckd{width:min(760px,100%);height:min(92vh,760px);display:flex;flex-direction:column;gap:12px;padding:18px}
+.ckh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.ckh h2{font-size:22px;margin:0;line-height:1.2}.ckn{margin:0 0 2px;font-weight:800;font-size:13px;color:var(--tomato-ink);text-transform:uppercase;letter-spacing:.04em}
+.ckbar{height:6px;border-radius:99px;background:var(--wash);overflow:hidden;flex:0 0 auto}.ckbar span{display:block;height:100%;background:var(--tomato);border-radius:99px;transition:width .25s}
+.ckbody{flex:1;overflow:auto;display:flex;flex-direction:column;justify-content:center;gap:16px;touch-action:pan-y}
+.ckstep{font-size:clamp(20px,3.4vw,26px);line-height:1.45;font-weight:600;margin:0}.ckbig{font-family:'Baloo 2',sans-serif;font-size:64px;line-height:1;color:var(--tomato);font-weight:800}
+.ckl{display:grid;gap:6px;margin:0;padding:0;list-style:none}.ckl label{display:flex;gap:10px;align-items:center;font-size:18px;padding:8px 10px;border-radius:10px;background:var(--wash);cursor:pointer}#ck .ckl input{width:22px!important;height:22px!important;min-height:0!important;flex:0 0 22px;margin:0;padding:0;accent-color:var(--tomato)}#ck .ckl span{flex:1;min-width:0;text-align:left}#ck .ckl label{justify-content:flex-start}.ckl input:checked+span{text-decoration:line-through;opacity:.55}.ckl b{margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cktimer{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;font-size:18px;min-height:48px}
+.cktm{display:flex;flex-wrap:wrap;gap:6px}.cktm:empty{display:none}.cktm button{border:0;border-radius:99px;padding:6px 12px;font:inherit;font-weight:800;font-size:15px;background:var(--wash);color:var(--ink);cursor:pointer;font-variant-numeric:tabular-nums}.cktm button.done{background:var(--tomato);color:#fff;animation:ckp 1s infinite}
+@keyframes ckp{50%{opacity:.6}}
+.cknav{display:flex;gap:10px;flex:0 0 auto}.cknav .btn{flex:1;min-height:54px;font-size:18px}
+@media(max-width:760px){#ck{padding:0}.ck .ckd{height:100%;width:100%;border-radius:0;max-height:none}}
 .prprev{margin:0;padding:8px 10px;border-radius:10px;background:var(--wash);font-size:14px;line-height:1.4}.prprev:empty{display:none}.prprev.warn{background:light-dark(#fff4e5,#3a2a17);border:1.5px solid light-dark(#f0c27a,#7a5a2a)}
 .tag.dblt{cursor:pointer;font:inherit;font-size:12.5px;white-space:normal;text-align:left;height:auto;line-height:1.25;padding:3px 9px;max-width:100%}
 .edrest{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.edrest:empty{display:none}.edrest .chip{border:0;font:inherit;font-size:14px;cursor:pointer;padding:6px 12px;text-align:left}.edrest small{color:var(--soft)}
@@ -360,6 +371,11 @@ textarea{min-height:100px;resize:vertical}
   <div id="mvb"></div></div></div>
 <div class="ov" id="ryv" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="ryt" style="width:min(380px,100%)"><div class="row"><h2 id="ryt" style="font-size:22px"></h2><button class="ic" id="ryx" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><p class="hint" style="margin:0">L'appli retiendra ce rayon pour cet article.</p><div class="rys" id="rys"></div></div></div>
 <div class="ov" id="prv" hidden><form class="dlg" id="prf" role="dialog" aria-modal="true" aria-labelledby="prt" style="width:min(400px,100%)"></form></div>
+<div class="ov ck" id="ck" hidden><div class="dlg ckd" role="dialog" aria-modal="true" aria-labelledby="ckt">
+  <div class="ckh"><div><p class="ckn" id="ckn"></p><h2 id="ckt"></h2></div><button class="ic" id="ckx" aria-label="Quitter le pas à pas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="ckbar"><span id="ckbar"></span></div><div id="cktm" class="cktm"></div>
+  <div class="ckbody" id="ckbody" aria-live="polite"></div>
+  <div class="cknav"><button class="btn" id="ckp">‹ Précédent</button><button class="btn main" id="ckn2">Suivant ›</button></div></div></div>
 <div class="ov" id="rv" hidden><div class="dlg rvd" role="dialog" aria-modal="true" aria-labelledby="rvt" id="rvb"></div></div>
 <div class="ov" id="ov" hidden>
   <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="edt">
@@ -465,7 +481,7 @@ function fillEmpty(recs){let n=0;const all=recs.concat(FILLX);
     const m=all.find(x=>NRM(x.name)===k)||all.filter(x=>{const q=NRM(x.name);return q.length>3&&(k+' ').startsWith(q+' ')}).sort((a,b)=>b.name.length-a.name.length)[0];
     if(!m)return;r.ing=JSON.parse(JSON.stringify(m.ing));['prep','cook','steps','season','big'].forEach(f=>{if(r[f]==null&&m[f]!=null)r[f]=JSON.parse(JSON.stringify(m[f]))});if(!r.type)r.type=m.type;n++});return n}
 let seedingW=false;
-const WEBB=['web1','web2'];
+const WEBB=['web1','web2','web3'];
 async function seedWeb(){const SD0=HOUSE.seeds||{};if(seedingW||WEBB.every(b=>SD0[b]))return;seedingW=true;
   try{const res=await fetch('web-recettes.json',{cache:'no-store'});if(!res.ok)return;const SD=HOUSE.seeds||{},todo=WEBB.filter(b=>!SD[b]);if(!todo.length)return;const recs=(await res.json()).filter(n=>todo.includes(n.batch||'web1'));let add=0,fill=0,skip=[];
     recs.forEach(n=>{n=Object.assign({},n);delete n.batch;if(lib.some(x=>x.id===n.id))return;const ex=lib.find(x=>NRM(x.name)===NRM(n.name));
@@ -519,7 +535,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const byId=id=>lib.find(r=>r.id===id);
 const num=(x,d)=>x.toLocaleString('fr-FR',{maximumFractionDigits:d||0});
-const ICON={erase:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 20 3.6 15.1a1.6 1.6 0 0 1 0-2.3l8.9-8.9a1.6 1.6 0 0 1 2.3 0l5.6 5.6a1.6 1.6 0 0 1 0 2.3L12 20z"/><path d="M8.3 8.1l7.6 7.6"/><path d="M12 20h8.5"/></svg>',chef:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 14.5a4 4 0 0 1-.6-7.9 5 5 0 0 1 11.2 0A4 4 0 0 1 17 14.5V20H7z"/><path d="M7 17h10"/></svg>',lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+const ICON={play:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z" fill="currentColor"/></svg>',erase:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 20 3.6 15.1a1.6 1.6 0 0 1 0-2.3l8.9-8.9a1.6 1.6 0 0 1 2.3 0l5.6 5.6a1.6 1.6 0 0 1 0 2.3L12 20z"/><path d="M8.3 8.1l7.6 7.6"/><path d="M12 20h8.5"/></svg>',chef:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 14.5a4 4 0 0 1-.6-7.9 5 5 0 0 1 11.2 0A4 4 0 0 1 17 14.5V20H7z"/><path d="M7 17h10"/></svg>',lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
 open:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/></svg>',
 roll:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg>',
 x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg>',
@@ -953,14 +969,14 @@ function closeRv(){$('rv').hidden=true;rvId=null;if(rvBack&&rvBack.focus)try{rvB
 const IUNITS=[['g','g'],['ml','ml'],['pièce','pièce / boîte'],['tranche','tranche'],['gousse','gousse']];
 function renderRv(edit){
   const r=byId(rvId),b=$('rvb');if(!r)return closeRv();
-  const head='<div class="row"><h2 id="rvt">'+esc(r.name)+'</h2><button class="ic" data-rv="close" aria-label="Fermer">'+ICON.x+'</button></div>';
+  const head='<div class="row"><h2 id="rvt">'+esc(r.name)+'</h2><span style="display:flex;gap:6px;flex:0 0 auto">'+(!edit&&r.steps&&r.steps.length?'<button class="ic ckb" data-rv="cook" aria-label="Cuisiner pas à pas" title="Cuisiner pas à pas">'+ICON.play+'</button>':'')+'<button class="ic" data-rv="close" aria-label="Fermer">'+ICON.x+'</button></span></div>';
   if(!edit){
     const f=factor(),url=/^https?:\/\//i.test(r.url||'')?r.url:'';
     b.innerHTML=head+'<div class="meta">'+(r.author?'<span style="display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--ink)">'+badge(r.author)+'Recette '+esc(deN(r.author))+'</span>':'<span>Recette d\'exemple</span>')+'<span class="tag t-'+esc(r.type)+'">'+esc(r.type)+'</span>'+(r.prep?'<span>Préparation '+num(+r.prep)+' min</span>':'')+(r.cook?'<span>Cuisson '+num(+r.cook)+' min</span>':'')+(r.season&&r.season!=='toute'?'<span class="hol">'+(r.season==='ete'?'Été':'Hiver')+'</span>':'')+(r.tags||[]).map(t=>'<span class="ctag">'+esc(t)+'</span>').join('')+(r.big?'<span class="hol">Grande quantité · restes</span>':'')+(url?'<a href="'+esc(url)+'" target="_blank" rel="noopener">Recette d\'origine ↗</a>':'')+'</div>'+
       '<h3>Ingrédients <span class="hint">pour le foyer ('+num(f,1)+' portions adulte) · modifiables</span></h3><form id="iqf" class="ingl iqf">'+r.ing.map((i,k)=>{const v=i[1]==='g'||i[1]==='ml'?Math.round(i[0]*f):Math.round(i[0]*f*10)/10;
         return '<div class="iqr"><span>'+esc(i[2])+'</span><span class="iqv"><input type="text" inputmode="decimal" autocomplete="off" data-iq="'+k+'" value="'+String(v).replace('.',',')+'" aria-label="Quantité de '+esc(i[2])+' pour le foyer"><select data-iu="'+k+'" aria-label="Unité">'+IUNITS.map(([u,l])=>'<option value="'+u+'"'+(u===i[1]?' selected':'')+'>'+l+'</option>').join('')+'</select><button type="button" class="ic" data-idel="'+k+'" aria-label="Retirer '+esc(i[2])+'">'+ICON.x+'</button></span></div>'}).join('')+
         '<div class="iqa" hidden><button class="btn main" type="submit">Enregistrer les quantités</button><span class="hint">Pour tout le foyer : l\'appli recalcule la portion par adulte.</span></div></form>'+
-      '<h3>Préparation</h3>'+(r.steps&&r.steps.length?'<ol class="steps">'+r.steps.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>':'<p class="hint">Pas encore d\'étapes : clique sur « Modifier » pour les ajouter.</p>')+
+      '<h3 style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">Préparation'+(r.steps&&r.steps.length?'<button class="btn main" type="button" data-rv="cook" style="font-size:15px;min-height:38px;display:inline-flex;align-items:center;gap:6px">'+ICON.play+'Cuisiner pas à pas</button>':'')+'</h3>'+(r.steps&&r.steps.length?'<ol class="steps">'+r.steps.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>':'<p class="hint">Pas encore d\'étapes : clique sur « Modifier » pour les ajouter.</p>')+
       '<div class="actions" style="margin-top:8px"><button class="btn'+(r.fav===1?' main':'')+'" data-rv="fav" aria-pressed="'+(r.fav===1)+'">❤️ Favori</button><button class="btn'+(r.fav===-1?' main':'')+'" data-rv="avoid" aria-pressed="'+(r.fav===-1)+'">👎 À éviter</button></div>'+
       '<p class="hint" style="margin:6px 0 0">Favori : tiré 3 fois plus souvent. À éviter : jamais tiré automatiquement (reste disponible avec le crayon).</p>'+
       '<div class="actions" style="margin-top:8px"><button class="btn main" data-rv="edit">Modifier la recette</button><button class="btn" data-rv="close">Fermer</button></div>';
@@ -980,7 +996,32 @@ function renderRv(edit){
     b.querySelector('[name=name]').focus();
   }
 }
-$('rvb').addEventListener('click',e=>{const a=e.target.closest('[data-rv]');if(!a)return;const v=a.dataset.rv;if(v==='close')return closeRv();
+/* ---------- mode pas à pas ---------- */
+let CK={id:null,i:0,timers:[],lock:null,tick:null};
+function ckSteps(r){return [null].concat(r.steps||[])}
+function durOf(t){const m=String(t).match(/(\d+)(?:\s*(?:à|-|ou)\s*(\d+))?\s*(h|heures?|min(?:utes?)?)(?![a-zà-ü])/i);if(!m)return null;const v=+(m[2]||m[1]);return /^h/i.test(m[3])?v*3600:v*60}
+function fmtT(s){s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+' h ':'')+String(m).padStart(h?2:1,'0')+':'+String(x).padStart(2,'0')}
+function durLab(s){const h=Math.floor(s/3600),m=Math.round(s%3600/60);return (h?h+' h'+(m?' ':''):'')+(m?m+' min':'')}
+function ckBeep(){try{const a=new (window.AudioContext||window.webkitAudioContext)();[0,.35,.7].forEach(t=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=880;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.25,a.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t+.3);o.start(a.currentTime+t);o.stop(a.currentTime+t+.3)})}catch(e){}try{navigator.vibrate&&navigator.vibrate([300,150,300,150,300])}catch(e){}}
+function ckTimers(){const now=Date.now();$('cktm').innerHTML=CK.timers.map((t,k)=>{const left=(t.end-now)/1000;if(left<=0&&!t.rang){t.rang=1;ckBeep()}return '<button type="button" data-tk="'+k+'" class="'+(left<=0?'done':'')+'" title="Toucher pour arrêter">⏱ '+esc(t.lab)+' · '+(left<=0?'Terminé !':fmtT(left))+'</button>'}).join('')}
+function renderCook(){const r=byId(CK.id);if(!r)return closeCook();const st=ckSteps(r),n=st.length-1,i=CK.i,f=factor();
+  $('ckt').textContent=r.name;$('ckn').textContent=i===0?'Avant de commencer':'Étape '+i+' sur '+n;$('ckbar').style.width=(i/n*100)+'%';
+  let h;if(i===0){h='<p class="ckstep" style="font-size:20px">Ingrédients pour le foyer ('+num(f,1)+' portions adulte) : coche-les au fur et à mesure que tu les sors.</p><ul class="ckl">'+r.ing.map(x=>'<li><label><input type="checkbox"><span>'+esc(x[2])+'</span><b>'+fmt(x[0]*f,x[1])+'</b></label></li>').join('')+'</ul>'+(r.prep||r.cook?'<p class="hint" style="margin:0">'+(r.prep?'Préparation '+num(+r.prep)+' min':'')+(r.prep&&r.cook?' · ':'')+(r.cook?'Cuisson '+num(+r.cook)+' min':'')+'</p>':'')}
+  else{const t=st[i],d=durOf(t);h='<span class="ckbig">'+i+'</span><p class="ckstep">'+esc(t)+'</p>'+(d?'<button class="btn cktimer" type="button" data-ckt="'+d+'">⏱ Lancer un minuteur de '+durLab(d)+'</button>':'')}
+  $('ckbody').innerHTML=h;$('ckbody').scrollTop=0;$('ckp').disabled=i===0;$('ckn2').textContent=i===0?'Commencer ›':i===n?'Terminé ✓':'Suivant ›';ckTimers()}
+async function openCook(id){CK.id=id;CK.i=0;$('rv').hidden=true;$('ck').hidden=false;renderCook();$('ckn2').focus();
+  try{if(navigator.wakeLock)CK.lock=await navigator.wakeLock.request('screen')}catch(e){}
+  clearInterval(CK.tick);CK.tick=setInterval(()=>{if(CK.timers.length)ckTimers()},1000)}
+function closeCook(){$('ck').hidden=true;try{CK.lock&&CK.lock.release()}catch(e){}CK.lock=null;if(CK.id&&byId(CK.id))$('rv').hidden=false}
+function ckGo(d){const r=byId(CK.id);if(!r)return;const n=ckSteps(r).length-1;if(d>0&&CK.i===n){toast('Bon appétit !');CK.timers=[];closeCook();return}CK.i=Math.max(0,Math.min(n,CK.i+d));renderCook()}
+$('ckx').addEventListener('click',closeCook);
+$('ckp').addEventListener('click',()=>ckGo(-1));$('ckn2').addEventListener('click',()=>ckGo(1));
+$('ckbody').addEventListener('click',e=>{const b=e.target.closest('[data-ckt]');if(!b)return;const sec=+b.dataset.ckt;CK.timers.push({end:Date.now()+sec*1000,lab:'Étape '+CK.i});ckTimers();toast('Minuteur lancé : '+durLab(sec))});
+$('cktm').addEventListener('click',e=>{const b=e.target.closest('[data-tk]');if(!b)return;CK.timers.splice(+b.dataset.tk,1);ckTimers()});
+document.addEventListener('keydown',e=>{if($('ck').hidden)return;if(e.key==='ArrowRight')ckGo(1);if(e.key==='ArrowLeft')ckGo(-1);if(e.key==='Escape')closeCook()});
+{let x0=null,y0=null;$('ckbody').addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});$('ckbody').addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)ckGo(dx<0?1:-1);x0=null},{passive:true})}
+document.addEventListener('visibilitychange',async()=>{if(!$('ck').hidden&&document.visibilityState==='visible'&&navigator.wakeLock){try{CK.lock=await navigator.wakeLock.request('screen')}catch(e){}}});
+$('rvb').addEventListener('click',e=>{const a=e.target.closest('[data-rv]');if(!a)return;const v=a.dataset.rv;if(v==='close')return closeRv();if(v==='cook')return openCook(rvId);
   if(v==='fav'||v==='avoid'){const r=byId(rvId),t=v==='fav'?1:-1;r.fav=r.fav===t?0:t;save();render();renderRv(false);return}
   renderRv(v==='edit')});
 $('rvb').addEventListener('input',e=>{if(e.target.closest('#iqf')){const a=$('rvb').querySelector('.iqa');if(a)a.hidden=false}});

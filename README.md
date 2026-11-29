@@ -74,3 +74,4 @@ Les valeurs nutritionnelles fournies sont des ordres de grandeur, pas des donné
 - Recettes de qui cuisine : le crayon affiche d'abord les recettes de la personne de service (boutons David / Alex / Toutes) ; réglage « Privilégier les recettes de qui cuisine » (non / un peu ×2 / fortement ×5) pour le tirage, qui reste aléatoire parmi toutes les recettes.
 - Vue du mois (bouton « Mois ») : tours de cuisine du mardi au lundi, filtrables par personne, ou calendrier classique ; clic sur un jour pour ouvrir sa semaine ; impression.
 - Recettes web (web-recettes.json, par lots web1, web2…) : moussaka, lasagnes à la bolognaise, raclette, poulet rôti et pommes de terre, endives au jambon, côtes d’agneau aux flageolets — ajoutées une fois à la bibliothèque (David).
+- Mode « Cuisiner pas à pas » depuis la fiche recette : ingrédients à cocher, une étape par écran (glisser ou flèches), minuteurs détectés dans le texte, écran maintenu allumé.
