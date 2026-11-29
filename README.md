@@ -76,4 +76,4 @@ Les valeurs nutritionnelles fournies sont des ordres de grandeur, pas des donné
 - Recettes web (web-recettes.json, par lots web1, web2…) : moussaka, lasagnes à la bolognaise, raclette, poulet rôti et pommes de terre, endives au jambon, côtes d’agneau aux flageolets — ajoutées une fois à la bibliothèque (David).
 - Mode « Cuisiner pas à pas » depuis la fiche recette : ingrédients à cocher, une étape par écran (glisser ou flèches), minuteurs détectés dans le texte, écran maintenu allumé.
 - Vidéo YouTube par recette (lien collé dans la fiche, affichée dans la fiche et dans le pas à pas).
-- Encart « Produits ménagers » : liste de produits d'hygiène et d'entretien à ajouter/retirer d'un toucher dans la liste de la semaine (liste modifiable, partagée).
+- Encart « Produits hygiène et entretien » : liste de produits d'hygiène et d'entretien à ajouter/retirer d'un toucher dans la liste de la semaine (liste modifiable, partagée).
