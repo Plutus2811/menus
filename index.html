@@ -460,6 +460,15 @@ function fillEmpty(recs){let n=0;const all=recs.concat(FILLX);
   lib.forEach(r=>{if(r.ing&&r.ing.length)return;const k=NRM(r.name);
     const m=all.find(x=>NRM(x.name)===k)||all.filter(x=>{const q=NRM(x.name);return q.length>3&&(k+' ').startsWith(q+' ')}).sort((a,b)=>b.name.length-a.name.length)[0];
     if(!m)return;r.ing=JSON.parse(JSON.stringify(m.ing));['prep','cook','steps','season','big'].forEach(f=>{if(r[f]==null&&m[f]!=null)r[f]=JSON.parse(JSON.stringify(m[f]))});if(!r.type)r.type=m.type;n++});return n}
+let seedingW=false;
+async function seedWeb(){const SD=HOUSE.seeds||{};if(seedingW||SD.web1)return;seedingW=true;
+  try{const res=await fetch('web-recettes.json',{cache:'no-store'});if(!res.ok)return;const recs=await res.json();if((HOUSE.seeds||{}).web1)return;let add=0,fill=0,skip=[];
+    recs.forEach(n=>{if(lib.some(x=>x.id===n.id))return;const ex=lib.find(x=>NRM(x.name)===NRM(n.name));
+      if(ex){if(!(ex.ing&&ex.ing.length)){ex.ing=JSON.parse(JSON.stringify(n.ing));['prep','cook','steps','season','big','url'].forEach(f=>{if(ex[f]==null&&n[f]!=null)ex[f]=JSON.parse(JSON.stringify(n[f]))});fill++}else skip.push(ex.name);return}
+      lib.push(JSON.parse(JSON.stringify(n)));add++});
+    HOUSE.seeds=Object.assign({},HOUSE.seeds,{web1:1});migrate();save();render();
+    if(add||fill)toast((add?add+' recette'+(add>1?'s':'')+' ajoutée'+(add>1?'s':''):'')+(add&&fill?', ':'')+(fill?fill+' complétée'+(fill>1?'s':''):''));
+  }catch(e){}finally{seedingW=false}}
 async function seedAlex(){
   const SD=()=>HOUSE.seeds||{};if(seeding||(SD().alex1&&SD().alex2))return;seeding=true;
   try{const res=await fetch('alex-recettes.json',{cache:'no-store'});if(!res.ok)return;const recs=await res.json();
@@ -1152,16 +1161,16 @@ function applyRemote(data){
 function connect(){
   if(unsub){unsub();unsub=null}
   ready=false;
-  if(!db||!foyer){setStat(db?'off':'err',db?'Sur cet appareil':'Synchro indisponible');renderSync();if(!foyer)seedAlex();return}
+  if(!db||!foyer){setStat(db?'off':'err',db?'Sur cet appareil':'Synchro indisponible');renderSync();if(!foyer)seedAlex().then(seedWeb);return}
   setStat('off','Connexion…');renderSync();
   unsub=db.collection('foyers').doc(foyer).onSnapshot({includeMetadataChanges:true},snap=>{
     if(snap.exists&&!snap.metadata.hasPendingWrites)applyRemote(snap.data());
-    if(!snap.metadata.fromCache&&!ready){ready=true;push();seedAlex()}
+    if(!snap.metadata.fromCache&&!ready){ready=true;push();seedAlex().then(seedWeb)}
     setStat(snap.metadata.fromCache?'off':'ok',snap.metadata.fromCache?'Hors connexion':'Synchronisé');
   },err=>setStat('err','Accès refusé ('+err.code+')'));
 }
 function genCode(){const a='abcdefghjkmnpqrstuvwxyz23456789',r=new Uint32Array(24);crypto.getRandomValues(r);return [...r].map(x=>a[x%a.length]).join('')}
-function createFoyer(){foyer=genCode();store.set('foyer',foyer);synced={};connect();ready=true;push();seedAlex();toast('Foyer créé : envoie le lien d\'invitation')}
+function createFoyer(){foyer=genCode();store.set('foyer',foyer);synced={};connect();ready=true;push();seedAlex().then(seedWeb);toast('Foyer créé : envoie le lien d\'invitation')}
 async function joinFoyer(code){
   code=String(code||'').trim().toLowerCase().replace(/^.*#foyer-/,'');
   const msg=$('smsg');if(msg)msg.textContent='';
