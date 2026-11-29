@@ -11,6 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
+.tag.dblt{cursor:pointer;font:inherit;font-size:12.5px;white-space:normal;text-align:left;height:auto;line-height:1.25;padding:3px 9px;max-width:100%}
 .edrest{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.edrest:empty{display:none}.edrest .chip{border:0;font:inherit;font-size:14px;cursor:pointer;padding:6px 12px;text-align:left}.edrest small{color:var(--soft)}
 #mv .mvd{width:min(1280px,100%);max-height:94vh;overflow:auto;padding:16px}.mvh{flex-wrap:wrap;gap:10px;align-items:center;position:sticky;top:-16px;background:var(--card);z-index:2;padding:4px 0 8px}.mvh h2{font-size:22px;min-width:170px;text-align:center}.mvc{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}.mvc .seg button{min-height:36px;padding:0 12px;font-size:14px}
 .mvg{display:grid;grid-template-columns:150px repeat(7,minmax(0,1fr));gap:6px;align-items:stretch}.mvg.cal{grid-template-columns:repeat(7,minmax(0,1fr))}
@@ -589,7 +590,7 @@ function fill(onlyKey,silent){
       if(assign[mk])continue;
       if(onlyKey&&onlyKey!==sk&&!(onlyKey===mk))continue;
       const occ=r?Object.keys(plan).filter(k=>k!==mk&&on.has(k)&&plan[k]&&plan[k].id===r.id).length:0;
-      if(r&&r.big&&twice(r)&&occ<2&&!(onlyKey===mk)){plan[mk]={id:r.id,rest:true,locked:false};fresh.add(mk)}
+      if(r&&r.big&&twice(r)&&occ<2&&!(onlyKey===mk)){plan[mk]={id:r.id,rest:true,dbl:true,locked:false};fresh.add(mk)}
       else if(pm&&pm.rest&&pm.id!==ps.id){delete plan[mk];const k=onlyKey;fill(mk,true);if(k)onlyKey=k}}}
   W().checked=[];save();if(!silent){render();setTimeout(()=>fresh.clear(),400)}
 }
@@ -619,7 +620,7 @@ function renderWeek(){
     if(p&&p.txt)return '<div class="slot"><span class="when">'+lab+'</span><span class="name">'+esc(p.txt)+'</span><span class="kc">repas libre</span><div class="row"><span class="tag t-libre">libre</span><span>'+ed+'<button class="ic" data-erase="'+s.key+'" aria-label="Effacer ce repas" title="Effacer ce repas">'+ICON.erase+'</button>'+'<button class="ic" data-roll="'+s.key+'" aria-label="Tirer un plat à la place">'+ICON.roll+'</button></span></div></div>';
     if(!r)return '<div class="slot"><span class="when">'+lab+'</span><span class="name" style="color:var(--soft)">À tirer</span><div class="row"><span></span><span>'+ed+'<button class="ic" data-roll="'+s.key+'" aria-label="Tirer ce repas">'+ICON.roll+'</button></span></div></div>';
     const n=mealNut(r);
-    return '<div class="slot'+(fresh.has(s.key)?' new':'')+'"><div class="row"><span class="when">'+lab+'</span>'+(last.includes(r.id)?'<span class="rep">déjà sorti</span>':'')+'</div><button class="nm" data-open="'+esc(r.id)+'">'+(p.rest?'Restes : ':'')+(r.fav===1?'❤️ ':'')+esc(r.name)+'</button><span class="kc">≈ '+num(n.k)+' kcal · P '+num(n.p)+' g'+(r.prep||r.cook?' · '+((+r.prep||0)+(+r.cook||0))+' min':'')+'</span><div class="row"><span class="tag t-'+(p.rest?'libre':esc(r.type))+'">'+(p.rest?'restes':esc(r.type))+'</span><span>'+ed+'<button class="ic'+(p.locked?' on':'')+'" data-lock="'+s.key+'" aria-label="'+(p.locked?'Déverrouiller':'Garder')+' ce repas">'+(p.locked?ICON.lock:ICON.open)+'</button>'+(p.locked?'<button class="ic dis" aria-disabled="true" data-tip="Déverrouille d\'abord le repas" aria-label="Repas verrouillé : déverrouille-le pour l\'effacer">'+ICON.erase+'</button>':'<button class="ic" data-erase="'+s.key+'" aria-label="Effacer ce repas" title="Effacer ce repas">'+ICON.erase+'</button>')+'<button class="ic" data-roll="'+s.key+'" aria-label="Retirer ce repas">'+ICON.roll+'</button></span></div></div>';
+    return '<div class="slot'+(fresh.has(s.key)?' new':'')+'"><div class="row"><span class="when">'+lab+'</span>'+(last.includes(r.id)?'<span class="rep">déjà sorti</span>':'')+'</div><button class="nm" data-open="'+esc(r.id)+'">'+(p.rest?'Restes : ':'')+(r.fav===1?'❤️ ':'')+esc(r.name)+'</button><span class="kc">≈ '+num(n.k)+' kcal · P '+num(n.p)+' g'+(r.prep||r.cook?' · '+((+r.prep||0)+(+r.cook||0))+' min':'')+'</span><div class="row">'+(p.rest?'<button type="button" class="tag t-libre dblt" data-dbl="'+s.key+'" title="Toucher pour changer">'+(p.dbl?'restes · en double 🛒':'restes · sans achat')+'</button>':'<span class="tag t-'+esc(r.type)+'">'+esc(r.type)+'</span>')+'<span>'+ed+'<button class="ic'+(p.locked?' on':'')+'" data-lock="'+s.key+'" aria-label="'+(p.locked?'Déverrouiller':'Garder')+' ce repas">'+(p.locked?ICON.lock:ICON.open)+'</button>'+(p.locked?'<button class="ic dis" aria-disabled="true" data-tip="Déverrouille d\'abord le repas" aria-label="Repas verrouillé : déverrouille-le pour l\'effacer">'+ICON.erase+'</button>':'<button class="ic" data-erase="'+s.key+'" aria-label="Effacer ce repas" title="Effacer ce repas">'+ICON.erase+'</button>')+'<button class="ic" data-roll="'+s.key+'" aria-label="Retirer ce repas">'+ICON.roll+'</button></span></div></div>';
   }).join('')+'</div>'}).join('');
 }
 function fmt(q,u){
@@ -682,7 +683,7 @@ function inPantry(n){return HOUSE.pantry.some(p=>lc(p)===lc(n))}
 let SHOPIDX={};
 function shopping(){SHOPIDX={};
   const f=factor(),agg={},plan=W().plan,g={},hits=new Set();
-  slots().filter(s=>s.on).forEach(s=>{const p=plan[s.key],r=p&&byId(p.id);if(!r)return;
+  slots().filter(s=>s.on).forEach(s=>{const p=plan[s.key],r=p&&byId(p.id);if(!r||(p.rest&&!p.dbl))return;
     r.ing.forEach(([q,u,n0,ry])=>{if(inPantry(n0)){hits.add(lc(n0));return}const n=PALIAS[lc(n0)]||n0;if(n!==n0&&inPantry(n)){hits.add(lc(n));return}const k=n+'|'+u;agg[k]=agg[k]||{key:k,n,u,ry:ryOf(n,ry),q:0,src:'meal'};agg[k].q+=q*f})});
   Object.values(agg).forEach(a=>{if(a.u!=='g')return;const pc=agg[a.n+'|pièce'],w=pieceW(a.n);if(pc&&w){pc.q+=a.q/w;delete agg[a.key]}});
   Object.values(agg).forEach(a=>{a.qt=fmt(a.q,a.u);const pi=packInfo(a.n);
@@ -894,6 +895,7 @@ $('week').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
   if(b.dataset.lock){const p=W().plan[b.dataset.lock];if(p){p.locked=!p.locked;save();renderWeek()}}
   if(b.dataset.roll){const p=W().plan[b.dataset.roll];if(p&&p.txt)delete W().plan[b.dataset.roll];fill(b.dataset.roll)}
   if(b.dataset.tip){b.classList.add('tip');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('tip'),1800)}
+  if(b.dataset.dbl){const p=W().plan[b.dataset.dbl];if(p){p.dbl=!p.dbl;if(!p.dbl)delete p.dbl;save();render()}return}
   if(b.dataset.erase&&!(W().plan[b.dataset.erase]||{}).locked){delete W().plan[b.dataset.erase];save();render()}
   if(b.dataset.edit)openEd(b.dataset.edit);
   if(b.dataset.open)openRv(b.dataset.open);
