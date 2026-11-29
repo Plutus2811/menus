@@ -11,6 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
+.menl{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.chip.men{border:1.5px solid var(--line);font:inherit;font-size:14px;cursor:pointer;padding:5px 12px;background:var(--card);color:var(--ink)}.chip.men.on{background:var(--tomato);border-color:var(--tomato);color:#fff;font-weight:700}.menl.ed .chip.men{border-style:dashed;color:var(--tomato-ink)}.linkb{border:0;background:none;padding:0;font:inherit;color:var(--soft);text-decoration:underline;cursor:pointer}#madd select{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);padding:0 8px;font-size:15px;flex:0 0 auto}
 .vid{position:relative;width:100%;height:0;padding-top:56.25%;flex:none;border-radius:14px;overflow:hidden;background:#000;margin:4px 0 8px}.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.vidadd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 4px}.vidadd a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}#ckvid .vid{margin:0;padding-top:0;width:min(100%,calc(38vh*16/9));height:auto;aspect-ratio:16/9}#ckvid{flex:none}#ckvid{display:flex;justify-content:center}#ckvid[hidden]{display:none}
 @media(max-width:560px){.it .pks{display:none}.pr .pkm{display:block!important}}.pr .pkm{display:none}
 .prwk{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;border-radius:10px;background:var(--wash);font-size:15px}.prwk button{width:36px;height:36px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);font:inherit;font-weight:800;font-size:18px;cursor:pointer;color:var(--ink)}.prwk b{min-width:110px;text-align:center}.prwk>span:first-child{flex:1 0 100%;font-weight:700}
@@ -273,6 +274,14 @@ textarea{min-height:100px;resize:vertical}
         <p class="hint" style="margin:-6px 0 8px">Petit-déjeuners, goûters, produits du quotidien : ajoutés automatiquement à la liste de chaque semaine.</p>
         <div id="recl"></div>
         <form class="inrow" id="radd"><input type="text" id="rn" placeholder="Article : chercher un produit Monoprix…" autocomplete="off" required><input type="text" id="rq" placeholder="Quantité (ex : 2 paquets)" autocomplete="off" style="flex:1 1 140px"><button class="btn" type="submit">Ajouter</button></form><div class="sugg" id="rsug" hidden></div>
+      </section>
+      <section class="panel" id="menp">
+        <h2>Produits ménagers <span style="font-family:Nunito,sans-serif;font-size:17px;font-weight:600;color:var(--soft)">(hygiène &amp; entretien)</span></h2>
+        <p class="hint" style="margin:-6px 0 8px">Touche un produit pour l'ajouter à la liste de courses de la semaine affichée, touche-le encore pour le retirer.</p>
+        <div id="menl" class="menl"></div>
+        <form class="inrow" id="madd"><input type="text" id="mn" placeholder="Ajouter un produit à cette liste…" autocomplete="off" required><select id="mry" aria-label="Rayon"><option value="hy">Hygiène &amp; beauté</option><option value="di">Entretien &amp; divers</option></select><button class="btn" type="submit">Ajouter</button></form>
+        <div class="sugg" id="msug" hidden></div>
+        <p class="hint" style="margin:6px 0 0"><button type="button" class="linkb" id="medit">Modifier la liste</button></p>
       </section>
       <section class="panel" id="budp">
         <div class="row"><h2 style="margin:0">Budget de la semaine</h2><span class="pill off" id="bweek"></span></div>
@@ -731,6 +740,7 @@ function renderShop(){
   const pn=HOUSE.pantry.length,hn=g.hits.size;
   $('pansum').textContent='Déjà au placard ('+pn+')'+(hn?' · '+hn+' retiré'+(hn>1?'s':'')+' cette semaine':'');
   $('panl').innerHTML=pn?HOUSE.pantry.slice().sort((a,b)=>a.localeCompare(b,'fr')).map(n=>'<span class="chip"'+(g.hits.has(lc(n))?' style="outline:2px solid var(--basil)"':'')+'>'+esc(n)+'<button class="ic" data-unpan="'+esc(n)+'" aria-label="Remettre '+esc(n)+' dans la liste">'+ICON.x+'</button></span>').join(''):'<span class="hint">Rien pour l\'instant.</span>';
+  try{renderMen()}catch(e){}
   $('recl').innerHTML=HOUSE.recur.length?HOUSE.recur.map((x,i)=>'<div class="rec"><span>'+esc(x.n)+'</span><span class="q">'+esc(x.q||'')+'</span><button class="ic" data-rdel="'+i+'" aria-label="Retirer '+esc(x.n)+'">'+ICON.x+'</button></div>').join(''):'<p class="hint">Aucun article récurrent.</p>';
 }
 function renderBud(){
@@ -1142,6 +1152,21 @@ function suggest(inp,box,onPick){let items=[];
   document.addEventListener('click',e=>{if(!box.contains(e.target)&&e.target!==inp)box.hidden=true})}
 $('xry').innerHTML+=ORDER.map(k=>'<option value="'+k+'">'+R[k]+'</option>').join('');
 $('xadd').addEventListener('submit',e=>{e.preventDefault();const n=$('xin').value.trim();if(!n)return;const rv=$('xry').value;if(rv){HOUSE.ry[lc(n)]=rv}W().extras.push({n,ry:rv||ryKnown(lc(n))});$('xsug').hidden=true;$('xry').value='';$('xin').value='';save();renderShop();renderBud();$('xin').focus()});
+
+/* ---------- produits ménagers ---------- */
+const MENDEF=[['papier toilette','hy'],['essuie-tout','di'],['mouchoirs','hy'],['gel douche','hy'],['shampoing','hy'],['dentifrice','hy'],['brosses à dents','hy'],['déodorant','hy'],['coton-tiges','hy'],['serviettes hygiéniques','hy'],['savon pour les mains','hy'],['lessive','di'],['adoucissant','di'],['liquide vaisselle','di'],['tablettes lave-vaisselle','di'],['éponges','di'],['sacs poubelle','di'],['nettoyant multi-usage','di'],['eau de Javel','di'],['papier aluminium','di'],['film alimentaire','di']];
+let MENED=false;
+function menList(){if(!HOUSE.menage)HOUSE.menage=MENDEF.map(([n,ry])=>({n,ry}));return HOUSE.menage}
+function renderMen(){const ex=W().extras||[],inW=n=>ex.some(x=>lc(x.n)===lc(n));
+  $('menl').innerHTML=menList().map((m,i)=>'<button type="button" class="chip men'+(inW(m.n)?' on':'')+'" data-men="'+i+'" aria-pressed="'+inW(m.n)+'">'+(MENED?'✕ ':inW(m.n)?'✓ ':'')+esc(m.n)+'</button>').join('');
+  $('medit').textContent=MENED?'Terminé':'Modifier la liste';$('menl').classList.toggle('ed',MENED)}
+$('menl').addEventListener('click',e=>{const b=e.target.closest('[data-men]');if(!b)return;const m=menList()[+b.dataset.men];if(!m)return;
+  if(MENED){menList().splice(+b.dataset.men,1);save();renderMen();return}
+  const w=W(),k=w.extras.findIndex(x=>lc(x.n)===lc(m.n));if(k>=0){w.extras.splice(k,1);w.checked=w.checked.filter(c=>!c.startsWith('x|'))}else w.extras.push({n:m.n,ry:m.ry});save();renderShop();renderBud();renderMen()});
+$('medit').addEventListener('click',()=>{MENED=!MENED;renderMen()});
+$('madd').addEventListener('submit',e=>{e.preventDefault();const n=$('mn').value.trim();if(!n)return;if(!menList().some(m=>lc(m.n)===lc(n)))menList().push({n,ry:$('mry').value});$('mn').value='';$('msug').hidden=true;save();renderMen()});
+suggest($('mn'),$('msug'),x=>{$('mn').value=x.k;if(x.ry==='hy'||x.ry==='di')$('mry').value=x.ry});
+renderMen();
 $('recl').addEventListener('click',e=>{const b=e.target.closest('[data-rdel]');if(!b)return;HOUSE.recur.splice(+b.dataset.rdel,1);save();renderShop()});
 suggest($('xin'),$('xsug'),x=>{W().extras.push({n:x.k,ry:x.ry});$('xin').value='';save();renderShop();renderBud();toast('« '+x.k+' » ajouté au rayon '+R[x.ry])});
 suggest($('rn'),$('rsug'),x=>{$('rn').value=x.k;if(!$('rq').value.trim())$('rq').value='1 paquet';$('rq').focus();$('rq').select()});
