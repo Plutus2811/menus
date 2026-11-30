@@ -1318,6 +1318,9 @@ async function joinFoyer(code,msgEl){
     foyer=code;store.set('foyer',foyer);synced={};weeks={};applyRemote(snap.data());saveLocal();connect();render();toast('Foyer rejoint : tes menus sont de retour');return true;
   }catch(e){if(msg)msg.textContent='Connexion impossible ('+(e.code||e.message)+').'}
 }
+const BUILD='20261130110458';
+async function checkUpdate(){try{const t=await (await fetch(location.pathname+'?nocache='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]!==BUILD&&!$('updban')){const d=document.createElement('div');d.id='updban';d.className='joinban';d.innerHTML='<span>✨ Une nouvelle version de l\'appli est disponible.</span><button class="btn main" type="button">Mettre à jour</button>';d.querySelector('button').onclick=()=>location.replace(location.pathname+'?v='+m[1]+location.hash);document.querySelector('.band').prepend(d)}}catch(e){}}
+setTimeout(checkUpdate,2500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 function syncUI(){const on=!!(db&&foyer);$('syncl').textContent=on?'Synchroniser':'Se connecter';$('joinban').hidden=!(db&&!foyer)}
 async function syncNow(){if(!db){toast('Synchronisation indisponible ici');return}if(!foyer){openJoin();return}
   const b=$('syncb');b.disabled=true;b.classList.add('spin');try{const snap=await db.collection('foyers').doc(foyer).get({source:'server'});if(snap.exists){synced={};applyRemote(snap.data());saveLocal();render();toast('À jour avec le serveur')}else toast('Foyer introuvable sur le serveur')}catch(e){toast('Serveur injoignable ('+(e.code||e.message)+')')}finally{b.disabled=false;b.classList.remove('spin')}}
