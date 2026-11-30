@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Menus de la semaine</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='28' fill='%23e2412b'/%3E%3Cg fill='%23fff' opacity='.65'%3E%3Crect x='14' y='44' width='8' height='48' rx='4'/%3E%3Crect x='27' y='44' width='8' height='48' rx='4'/%3E%3Crect x='40' y='44' width='8' height='48' rx='4'/%3E%3Crect x='72' y='44' width='8' height='48' rx='4'/%3E%3Crect x='85' y='44' width='8' height='48' rx='4'/%3E%3Crect x='98' y='44' width='8' height='48' rx='4'/%3E%3C/g%3E%3Cellipse cx='60' cy='38' rx='11' ry='15' fill='%23fff'/%3E%3Crect x='56' y='48' width='8' height='44' rx='4' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='28' fill='%23fbf8f4'/%3E%3Cg fill='%23281f1c'%3E%3Crect x='14' y='44' width='8' height='48' rx='4'/%3E%3Crect x='27' y='44' width='8' height='48' rx='4'/%3E%3Crect x='40' y='44' width='8' height='48' rx='4'/%3E%3Crect x='72' y='44' width='8' height='48' rx='4'/%3E%3Crect x='85' y='44' width='8' height='48' rx='4'/%3E%3Crect x='98' y='44' width='8' height='48' rx='4'/%3E%3C/g%3E%3Cellipse cx='60' cy='38' rx='11' ry='15' fill='%23d14e37'/%3E%3Crect x='56' y='48' width='8' height='44' rx='4' fill='%23d14e37'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -1318,7 +1318,7 @@ async function joinFoyer(code,msgEl){
     foyer=code;store.set('foyer',foyer);synced={};weeks={};applyRemote(snap.data());saveLocal();connect();render();toast('Foyer rejoint : tes menus sont de retour');return true;
   }catch(e){if(msg)msg.textContent='Connexion impossible ('+(e.code||e.message)+').'}
 }
-const BUILD='20261130110458';
+const BUILD='20261130110820';
 async function checkUpdate(){try{const t=await (await fetch(location.pathname+'?nocache='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]!==BUILD&&!$('updban')){const d=document.createElement('div');d.id='updban';d.className='joinban';d.innerHTML='<span>✨ Une nouvelle version de l\'appli est disponible.</span><button class="btn main" type="button">Mettre à jour</button>';d.querySelector('button').onclick=()=>location.replace(location.pathname+'?v='+m[1]+location.hash);document.querySelector('.band').prepend(d)}}catch(e){}}
 setTimeout(checkUpdate,2500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 function syncUI(){const on=!!(db&&foyer);$('syncl').textContent=on?'Synchroniser':'Se connecter';$('joinban').hidden=!(db&&!foyer)}
