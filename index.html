@@ -11,6 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
+.remst{margin:0;padding-left:20px;display:grid;gap:4px;font-size:15px;line-height:1.4}
 .menl{margin-bottom:10px}.mengr{display:flex;flex-wrap:wrap;gap:6px}.mengh{margin:10px 0 6px;font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--tomato-ink);display:flex;align-items:center;gap:8px}.mengh::after{content:'';flex:1;height:1px;background:var(--line)}.mengh:first-child{margin-top:0}.chip.men{border:1.5px solid var(--line);font:inherit;font-size:14px;cursor:pointer;padding:5px 12px;background:var(--card);color:var(--ink)}.chip.men.on{background:var(--tomato);border-color:var(--tomato);color:#fff;font-weight:700}.menl.ed .chip.men{border-style:dashed;color:var(--tomato-ink)}.linkb{border:0;background:none;padding:0;font:inherit;color:var(--soft);text-decoration:underline;cursor:pointer}#madd select{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);padding:0 8px;font-size:15px;flex:0 0 auto}
 .vid{position:relative;width:100%;height:0;padding-top:56.25%;flex:none;border-radius:14px;overflow:hidden;background:#000;margin:4px 0 8px}.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.vidadd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 4px}.vidadd a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}#ckvid .vid{margin:0;padding-top:0;width:min(100%,calc(38vh*16/9));height:auto;aspect-ratio:16/9}#ckvid{flex:none}#ckvid{display:flex;justify-content:center}#ckvid[hidden]{display:none}
 @media(max-width:560px){.it .pks{display:none}.pr .pkm{display:block!important}}.pr .pkm{display:none}
@@ -391,6 +392,7 @@ textarea{min-height:100px;resize:vertical}
   <div class="ckbar"><span id="ckbar"></span></div><div id="cktm" class="cktm"></div><div id="ckvid" hidden></div>
   <div class="ckbody" id="ckbody" aria-live="polite"></div>
   <div class="cknav"><button class="btn" id="ckp">‹ Précédent</button><button class="btn main" id="ckn2">Suivant ›</button></div></div></div>
+<div class="ov" id="remv" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="remh" style="display:grid;gap:12px"><div class="row"><h2 id="remh" style="margin:0">Liste pour Rappels</h2><button class="ic" type="button" id="remx" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div id="remb" style="display:grid;gap:12px"></div></div></div>
 <div class="ov" id="rv" hidden><div class="dlg rvd" role="dialog" aria-modal="true" aria-labelledby="rvt" id="rvb"></div></div>
 <div class="ov" id="ov" hidden>
   <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="edt">
@@ -1180,7 +1182,18 @@ $('radd').addEventListener('submit',e=>{e.preventDefault();const n=$('rn').value
 $('shop').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;const c=new Set(W().checked);e.target.checked?c.add(k):c.delete(k);W().checked=[...c];save()});
 $('copyr').addEventListener('click',async()=>{const ck=new Set(W().checked);const t=shopping().flatMap(x=>x.items).filter(a=>!ck.has(a.key)).map(a=>a.n+(a.qt?' ('+a.qt+')':'')).join('\n');
   if(!t)return toast('Rien à copier');
-  try{await navigator.clipboard.writeText(t);toast('Copié ! Dans Rappels : ouvre ta liste de courses, appuie longuement, puis Coller')}catch(err){toast('Copie impossible ici')}});
+  const ok=await copyTxt(t);openRem(t,ok)});
+async function copyTxt(t){try{await navigator.clipboard.writeText(t);return true}catch(e){}
+  try{const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(ta);ta.focus();ta.select();ta.setSelectionRange(0,t.length);const r=document.execCommand('copy');ta.remove();return r}catch(e){return false}}
+function openRem(t,ok){const n=t.split('\n').length,ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  $('remb').innerHTML='<p class="prprev" style="margin:0">'+(ok?'✓ <b>'+n+' articles copiés.</b>':'La copie automatique n\'a pas marché : sélectionne le texte ci-dessous puis copie-le.')+'</p>'+
+   '<ol class="remst">'+(ios?'<li>Ouvre l\'app <b>Rappels</b> et ta liste (ex. « Courses »).</li><li>Touche <b>Nouveau rappel</b> en bas.</li><li>Dans la ligne vide, fais un <b>appui long</b> puis <b>Coller</b>.</li><li>Rappels crée <b>un rappel par ligne</b>.</li>':'<li>Ouvre l\'app <b>Rappels</b> et ta liste (ex. « Courses »).</li><li>Clique sur <b>+</b> (ou ⌘ N) pour créer un rappel vide.</li><li>Fais <b>⌘ V</b> : Rappels crée <b>un rappel par ligne</b>.</li>')+'</ol>'+
+   '<textarea id="remt" readonly rows="8" style="width:100%;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:8px;font:inherit;font-size:14px">'+esc(t)+'</textarea>'+
+   '<div class="inrow" style="margin:0"><button class="btn" type="button" id="remc">Copier à nouveau</button>'+(navigator.share?'<button class="btn" type="button" id="rems">Partager…</button>':'')+'</div>';
+  $('remv').hidden=false;
+  $('remc').onclick=async()=>{const k=await copyTxt(t);if(!k){const a=$('remt');a.focus();a.select()}toast(k?'Copié':'Sélectionne le texte et copie-le')};
+  if($('rems'))$('rems').onclick=()=>navigator.share({title:'Courses',text:t}).catch(()=>{})}
+$('remx').addEventListener('click',()=>$('remv').hidden=true);$('remv').addEventListener('click',e=>{if(e.target===$('remv'))$('remv').hidden=true});
 $('copy').addEventListener('click',async()=>{const t='Courses semaine '+iso(cur).w+'\n\n'+shopping().map(x=>R[x.ry]+'\n'+x.items.map(a=>a.n+(a.qt?' : '+a.qt:'')).join('\n')).join('\n\n');
   try{await navigator.clipboard.writeText(t);toast('Liste copiée')}catch(err){toast('Copie impossible ici')}});
 [['adults',v=>S.adults=Math.max(0,parseInt(v)||0)],['kids',v=>S.kids=Math.max(0,parseInt(v)||0)],['kidf',v=>S.kidf=Math.min(1,Math.max(.2,parseFloat(v)||.6))],['rep',v=>S.rep=parseInt(v)]]
