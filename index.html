@@ -17,6 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
+.joinban{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin:0 0 16px;padding:12px 16px;border-radius:14px;background:light-dark(#fff4e5,#3a2a17);border:1.5px solid light-dark(#f0c27a,#7a5a2a);font-weight:700}.joinban[hidden]{display:none}#syncb.spin svg{animation:spn 1s linear infinite}@keyframes spn{to{transform:rotate(360deg)}}
 .remst{margin:0;padding-left:20px;display:grid;gap:4px;font-size:15px;line-height:1.4}
 .menl{margin-bottom:10px}.mengr{display:flex;flex-wrap:wrap;gap:6px}.mengh{margin:10px 0 6px;font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--tomato-ink);display:flex;align-items:center;gap:8px}.mengh::after{content:'';flex:1;height:1px;background:var(--line)}.mengh:first-child{margin-top:0}.chip.men{border:1.5px solid var(--line);font:inherit;font-size:14px;cursor:pointer;padding:5px 12px;background:var(--card);color:var(--ink)}.chip.men.on{background:var(--tomato);border-color:var(--tomato);color:#fff;font-weight:700}.menl.ed .chip.men{border-style:dashed;color:var(--tomato-ink)}.linkb{border:0;background:none;padding:0;font:inherit;color:var(--soft);text-decoration:underline;cursor:pointer}#madd select{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);padding:0 8px;font-size:15px;flex:0 0 auto}
 .vid{position:relative;width:100%;height:0;padding-top:56.25%;flex:none;border-radius:14px;overflow:hidden;background:#000;margin:4px 0 8px}.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.vidadd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 4px}.vidadd a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}#ckvid .vid{margin:0;padding-top:0;width:min(100%,calc(38vh*16/9));height:auto;aspect-ratio:16/9}#ckvid{flex:none}#ckvid{display:flex;justify-content:center}#ckvid[hidden]{display:none}
@@ -243,6 +244,7 @@ textarea{min-height:100px;resize:vertical}
 </head>
 <body>
 <div class="band">
+  <div class="joinban" id="joinban" hidden><span>📭 Cet appareil n'est relié à aucun foyer : tes menus sont sur le serveur.</span><button class="btn main" type="button" id="joinbb">Retrouver mes menus</button></div>
   <div class="top">
     <div>
       <div class="brand"><svg class="logo" id="logo" viewBox="0 0 120 120" aria-hidden="true"><g fill="currentColor"><rect class="d" style="animation-delay:0.00s" x="14" y="44" width="8" height="48" rx="4"/><rect class="d" style="animation-delay:0.12s" x="27" y="44" width="8" height="48" rx="4"/><rect class="d" style="animation-delay:0.24s" x="40" y="44" width="8" height="48" rx="4"/><rect class="d" style="animation-delay:0.36s" x="72" y="44" width="8" height="48" rx="4"/><rect class="d" style="animation-delay:0.48s" x="85" y="44" width="8" height="48" rx="4"/><rect class="d" style="animation-delay:0.60s" x="98" y="44" width="8" height="48" rx="4"/></g><g class="sp" fill="var(--tomato)"><ellipse cx="60" cy="38" rx="11" ry="15"/><rect x="56" y="48" width="8" height="44" rx="4"/></g></svg><h1 class="ttl" aria-label="Menus de la semaine"><span aria-hidden="true" style="animation-delay:0.10s">M</span><span aria-hidden="true" style="animation-delay:0.16s">e</span><span aria-hidden="true" style="animation-delay:0.22s">n</span><span aria-hidden="true" style="animation-delay:0.28s">u</span><span aria-hidden="true" style="animation-delay:0.34s">s</span> <span aria-hidden="true" style="animation-delay:0.40s">d</span><span aria-hidden="true" style="animation-delay:0.46s">e</span> <span aria-hidden="true" style="animation-delay:0.52s">l</span><span aria-hidden="true" style="animation-delay:0.58s">a</span> <span aria-hidden="true" style="animation-delay:0.64s">s</span><span aria-hidden="true" style="animation-delay:0.70s">e</span><span aria-hidden="true" style="animation-delay:0.76s">m</span><span aria-hidden="true" style="animation-delay:0.82s">a</span><span aria-hidden="true" style="animation-delay:0.88s">i</span><span aria-hidden="true" style="animation-delay:0.94s">n</span><span aria-hidden="true" style="animation-delay:1.00s">e</span></h1></div>
@@ -254,6 +256,7 @@ textarea{min-height:100px;resize:vertical}
         <div class="lbl"><b id="wnum"></b><span id="wdates"></span></div>
         <button class="ic" id="next" aria-label="Semaine suivante"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 5l7 7-7 7"/></svg></button>
       </div>
+      <button class="btn" id="syncb" style="display:inline-flex;align-items:center;gap:8px" title="Récupérer les menus du foyer depuis le serveur"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20v-4h-4"/></svg><span id="syncl">Synchroniser</span></button>
       <button class="btn" id="theme" style="display:inline-flex;align-items:center;gap:8px"></button>
       <button class="btn" id="today">Cette semaine</button>
       <button class="btn" id="mview" style="display:inline-flex;align-items:center;gap:8px" title="Vue du mois"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h2M14 14h2M8 17.5h2" stroke-width="2.4"/></svg>Mois</button>
@@ -399,6 +402,12 @@ textarea{min-height:100px;resize:vertical}
   <div class="ckbody" id="ckbody" aria-live="polite"></div>
   <div class="cknav"><button class="btn" id="ckp">‹ Précédent</button><button class="btn main" id="ckn2">Suivant ›</button></div></div></div>
 <div class="ov" id="remv" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="remh" style="display:grid;gap:12px"><div class="row"><h2 id="remh" style="margin:0">Liste pour Rappels</h2><button class="ic" type="button" id="remx" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div id="remb" style="display:grid;gap:12px"></div></div></div>
+<div class="ov" id="jv" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="jvh" style="display:grid;gap:12px;width:min(520px,100%)"><div class="row"><h2 id="jvh" style="margin:0">Retrouver mes menus</h2><button class="ic" type="button" id="jvx" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<p style="margin:0">Colle le <b>lien d'invitation</b> de votre foyer (ou son code). Cet appareil le gardera ensuite en mémoire.</p>
+<button class="btn" type="button" id="jvpaste">📋 Coller depuis le presse-papiers</button>
+<div class="inrow" style="margin:0"><input type="text" id="jvcode" placeholder="https://plutus2811.github.io/menus/#foyer-…" autocomplete="off"><button class="btn main" type="button" id="jvgo">Rejoindre</button></div>
+<div class="msg" id="jvmsg" role="status" style="color:var(--tomato-ink)"></div>
+<p class="hint" style="margin:0">Le lien se trouve sur un appareil déjà connecté (ton iPhone ou celui d'Alex) : Partage du foyer → Copier le lien d'invitation.</p></div></div>
 <div class="ov" id="rv" hidden><div class="dlg rvd" role="dialog" aria-modal="true" aria-labelledby="rvt" id="rvb"></div></div>
 <div class="ov" id="ov" hidden>
   <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="edt">
@@ -1299,16 +1308,25 @@ function connect(){
 }
 function genCode(){const a='abcdefghjkmnpqrstuvwxyz23456789',r=new Uint32Array(24);crypto.getRandomValues(r);return [...r].map(x=>a[x%a.length]).join('')}
 function createFoyer(){foyer=genCode();store.set('foyer',foyer);synced={};connect();ready=true;push();seedAlex().then(seedWeb);toast('Foyer créé : envoie le lien d\'invitation')}
-async function joinFoyer(code){
-  code=String(code||'').trim().toLowerCase().replace(/^.*#foyer-/,'');
-  const msg=$('smsg');if(msg)msg.textContent='';
+async function joinFoyer(code,msgEl){
+  code=String(code||'').trim().toLowerCase().replace(/^.*#foyer-/,'').replace(/[^a-z0-9].*$/,'');
+  const msg=msgEl||$('smsg');if(msg)msg.textContent='';
   if(!/^[a-z0-9]{20,}$/.test(code)){if(msg)msg.textContent='Code invalide.';return}
   try{
     const snap=await db.collection('foyers').doc(code).get();
     if(!snap.exists){if(msg)msg.textContent='Aucun foyer avec ce code.';return}
-    foyer=code;store.set('foyer',foyer);synced={};weeks={};applyRemote(snap.data());saveLocal();connect();render();toast('Foyer rejoint');
+    foyer=code;store.set('foyer',foyer);synced={};weeks={};applyRemote(snap.data());saveLocal();connect();render();toast('Foyer rejoint : tes menus sont de retour');return true;
   }catch(e){if(msg)msg.textContent='Connexion impossible ('+(e.code||e.message)+').'}
 }
+function syncUI(){const on=!!(db&&foyer);$('syncl').textContent=on?'Synchroniser':'Se connecter';$('joinban').hidden=!(db&&!foyer)}
+async function syncNow(){if(!db){toast('Synchronisation indisponible ici');return}if(!foyer){openJoin();return}
+  const b=$('syncb');b.disabled=true;b.classList.add('spin');try{const snap=await db.collection('foyers').doc(foyer).get({source:'server'});if(snap.exists){synced={};applyRemote(snap.data());saveLocal();render();toast('À jour avec le serveur')}else toast('Foyer introuvable sur le serveur')}catch(e){toast('Serveur injoignable ('+(e.code||e.message)+')')}finally{b.disabled=false;b.classList.remove('spin')}}
+function openJoin(){$('jvmsg').textContent='';$('jv').hidden=false;$('jvcode').focus()}
+$('syncb').addEventListener('click',syncNow);$('joinbb').addEventListener('click',openJoin);
+$('jvx').addEventListener('click',()=>$('jv').hidden=true);$('jv').addEventListener('click',e=>{if(e.target===$('jv'))$('jv').hidden=true});
+$('jvpaste').addEventListener('click',async()=>{try{const t=await navigator.clipboard.readText();$('jvcode').value=t.trim();if(/foyer-|^[a-z0-9]{20,}$/i.test(t.trim()))$('jvgo').click()}catch(e){$('jvmsg').textContent='Le navigateur ne permet pas de lire le presse-papiers : colle le lien dans le champ (⌘ V ou appui long → Coller).'}});
+$('jvgo').addEventListener('click',async()=>{const ok=await joinFoyer($('jvcode').value,$('jvmsg'));if(ok)$('jv').hidden=true});
+$('jvcode').addEventListener('keydown',e=>{if(e.key==='Enter')$('jvgo').click()});
 function leaveFoyer(){if(unsub){unsub();unsub=null}foyer=null;store.set('foyer',null);synced={};connect();toast('Cet appareil n\'est plus synchronisé')}
 function invite(){return SITE+'#foyer-'+foyer}
 function renderMe(){
@@ -1316,6 +1334,7 @@ function renderMe(){
   $('iown').innerHTML=HOUSE.members.map(m=>'<option'+(m===ME?' selected':'')+'>'+esc(m)+'</option>').join('')+'<option value=""'+(ME?'':' selected')+'>Personne (exemples)</option>';
 }
 function renderSync(){
+  try{syncUI()}catch(e){}
   const b=$('sbody');
   if(!db){b.innerHTML='<p class="hint">La synchronisation n\'est pas disponible ici. Ouvre l\'appli depuis <a href="'+SITE+'">plutus2811.github.io/menus</a>.</p>';return}
   if(!foyer){b.innerHTML='<p style="margin:0 0 10px">Partage le planning, la bibliothèque et la liste de courses entre tous vos appareils, en direct.</p>'+
